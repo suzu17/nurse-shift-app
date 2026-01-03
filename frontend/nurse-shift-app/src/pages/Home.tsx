@@ -1,4 +1,4 @@
-export default function Home() {
+export function Home () {
     return (
         <div style={{ padding: 20 }}>
             <h1>Home 看護師シフト作成アプリ</h1>

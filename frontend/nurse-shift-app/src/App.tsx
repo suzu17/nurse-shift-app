@@ -1,9 +1,9 @@
 import { BrowserRouter, Routes, Route} from "react-router-dom"
-import Home from "./pages/Home";
-import Members from "./pages/Members"
-import Shift from "./pages/Shift";
-import Settings from "./pages/Settings";
-import Navbar from "./_components/Navbar"
+import { Home } from "./pages/Home";
+import {Members} from "./pages/Members"
+import {Shift} from "./pages/Shift";
+import {Settings} from "./pages/Settings";
+import {Navbar} from "./_components/Navbar"
 
 // import { useState } from 'react'
 // import './App.css'
@@ -14,9 +14,9 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="Members" element={<Members />} />
-        <Route path="Shift" element={<Shift />} />
-        <Route path="Settings" element={<Settings />} />
+        <Route path="/members" element={<Members />} />
+        <Route path="/shift" element={<Shift />} />
+        <Route path="/settings" element={<Settings />} />
       </Routes> 
     </BrowserRouter>
   );

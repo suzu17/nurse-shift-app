@@ -1,3 +1,3 @@
-export default function Settings () {
+export function Settings () {
     return <h1>Settings</h1>
 }

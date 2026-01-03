@@ -1,0 +1,31 @@
+.Shift-container {
+    padding: 20px;
+    margin: 0 auto;/* 中央寄せの設定 */
+    overflow-x: auto;/* データのwidthが枠からはみ出した場合の対処の設定 */
+    background-color: #1e1e1e;
+    color: #d4d4d4;
+    min-height: 100vh;
+}
+
+.shift-controlls {
+    margin-bottom: 16px;
+}
+
+.table {/* border-collapse :セル間または表枠とセル間の枠線を一体化する*/
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #CCC;
+    padding: 4px;
+    text-align: center;
+    min-width: 50px;
+}
+
+th {
+    background-color: #222;
+}
+
+td {
+    background-color: #111;
+}
