@@ -1,7 +1,7 @@
 export default function Home() {
     return (
         <div style={{ padding: 20 }}>
-            <h1>看護師シフト作成アプリ</h1>
+            <h1>Home 看護師シフト作成アプリ</h1>
             <p>メニューを選んでください</p>
 
             <ul>

@@ -1,13 +1,26 @@
+import { BrowserRouter, Routes, Route} from "react-router-dom"
 import Home from "./pages/Home";
+import Members from "./pages/Members"
+import Shift from "./pages/Shift";
+import Settings from "./pages/Settings";
+import Navbar from "./_components/Navbar"
 
 // import { useState } from 'react'
-// import reactLogo from './assets/react.svg'
-// import viteLogo from '/vite.svg'
 // import './App.css'
 
 function App() {
-  return <Home/>;
-}
+  return (
+    <BrowserRouter>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="Members" element={<Members />} />
+        <Route path="Shift" element={<Shift />} />
+        <Route path="Settings" element={<Settings />} />
+      </Routes> 
+    </BrowserRouter>
+  );
+};
 
 export default App;
 
