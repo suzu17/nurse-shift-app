@@ -1,6 +1,8 @@
 import { useState, type JSX } from "react";
 import "../styles/Shift.css"
 import { nurses } from "../data/Nurses";
+import { getWorkPattern } from "../utils/getWorkPattern";
+import { monthlyShiftMock } from "../data/monthlyShiftMock";
 
 export function Shift (): JSX.Element {
     const currentYear = new Date().getFullYear();
@@ -35,7 +37,7 @@ export function Shift (): JSX.Element {
                 <table>
                     <thead>
                         <tr>
-                            <th>日付</th>
+                            <th>名前</th>
                             {dates.map((d) => (
                                 <th key={d}>{d}</th>
                             ))}
@@ -43,7 +45,25 @@ export function Shift (): JSX.Element {
                     </thead>
                     <tbody>
                         {nurses.map((n) => (
-                            <th key={n.id}>{n.name}</th>
+                            <tr key={n.id}>
+                                {/* 名前列 */}
+                                <th>{n.name}</th>
+
+                                {/* 日付ごとのセル */}
+                                {dates.map((d) => {
+                                    const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                                    
+                                    return (
+                                        <td key={d}>
+                                        {getWorkPattern(
+                                        n.id,
+                                        dateStr,
+                                        monthlyShiftMock.shifts
+                                        ) ?? ""}
+                                        </td>
+                                    );
+                                })}
+                            </tr>
                         ))}
                     </tbody>
                 </table>
