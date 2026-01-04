@@ -29,3 +29,31 @@ th {
 td {
     background-color: #111;
 }
+
+.shift-cell {
+  min-width: 32px;
+  height: 28px;
+  text-align: center;
+  font-size: 0.8rem;
+  border: 1px solid #333;
+}
+
+.shift-day {
+  background-color: #f90;
+}
+
+.shift-evening {
+  background-color: #1565c0;
+}
+
+.shift-night {
+  background-color: #39F;
+}
+
+.shift-off {
+  background-color: #222;
+}
+
+.shift-paid {
+  background-color: #222;
+}

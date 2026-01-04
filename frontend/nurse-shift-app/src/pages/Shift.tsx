@@ -3,6 +3,7 @@ import "../styles/Shift.css"
 import { nurses } from "../data/Nurses";
 import { getWorkPattern } from "../utils/getWorkPattern";
 import { monthlyShiftMock } from "../data/monthlyShiftMock";
+import { getShiftClass } from "../utils/shiftUtils";
 
 export function Shift (): JSX.Element {
     const currentYear = new Date().getFullYear();
@@ -53,13 +54,15 @@ export function Shift (): JSX.Element {
                                 {dates.map((d) => {
                                     const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
                                     
-                                    return (
-                                        <td key={d}>
-                                        {getWorkPattern(
+                                    const pattern = getWorkPattern(
                                         n.id,
                                         dateStr,
                                         monthlyShiftMock.shifts
-                                        ) ?? ""}
+                                    );
+                                    
+                                    return (
+                                        <td key={d} className={getShiftClass(pattern)}>
+                                            {pattern ?? ""}
                                         </td>
                                     );
                                 })}
