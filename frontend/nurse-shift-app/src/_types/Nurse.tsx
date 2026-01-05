@@ -9,9 +9,9 @@ export type Role =
 export interface Nurse {
     id: number;
     name: string;
+    team: string;
     role: Role;
-    maxNightshifts: number;//夜勤の最大回数
+    maxNightshifts: number;
     minDaysOff: number;
+    wishes?: string[];
 }
-
-//あとで、teamを追加

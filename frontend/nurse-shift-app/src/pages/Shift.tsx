@@ -1,9 +1,11 @@
 import { useState, type JSX } from "react";
+import type { MonthlyShift } from "../_types/MonthlyShift";
 import "../styles/Shift.css"
 import { nurses } from "../data/Nurses";
-import { getWorkPattern } from "../utils/getWorkPattern";
+import { getWorkPattern, getShiftClass } from "../utils/getWorkPattern";
 import { monthlyShiftMock } from "../data/monthlyShiftMock";
-import { getShiftClass } from "../utils/shiftUtils";
+import { workPatternLabel } from "../utils/workPatternLabel";
+import { getNextWorkPattern } from "../utils/workPatternCycle";
 
 export function Shift (): JSX.Element {
     const currentYear = new Date().getFullYear();
@@ -12,8 +14,37 @@ export function Shift (): JSX.Element {
     const [year, setYear] = useState(currentYear);
     const [month, setMonth] = useState(currentMonth);
 
-    const daysInMonth = new Date(year, month, 0).getDate();//指定した月の最終日の日付を取得
+    const daysInMonth = new Date(year, month, 0).getDate();
     const dates = Array.from({ length: daysInMonth }, (_, i) => i + 1 );
+
+    const [monthlyShift, setMonthlyShift] = useState<MonthlyShift>(monthlyShiftMock);
+
+    function handleCellClick(nurseId: number, date: string) {
+        setMonthlyShift((prev) => {
+            const nextPattern = getNextWorkPattern(
+                getWorkPattern(nurseId, date, prev.shifts)
+            );
+
+            const filtered = prev.shifts.filter(
+                (s) => !(s.nurseId === nurseId && s.date === date)
+            );
+
+        return {
+            ...prev,
+            shifts:
+            nextPattern === ""
+                ? filtered
+                : [
+                    ...filtered,
+                    {
+                    nurseId,
+                    date,
+                    pattern: nextPattern,
+                    },
+                ],
+        };
+        });
+    }
 
     return (
         <div className="shift-container">
@@ -40,29 +71,31 @@ export function Shift (): JSX.Element {
                         <tr>
                             <th>名前</th>
                             {dates.map((d) => (
-                                <th key={d}>{d}</th>
+                                <th key={`date-${d}`}>{d}</th>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
                         {nurses.map((n) => (
                             <tr key={n.id}>
-                                {/* 名前列 */}
                                 <th>{n.name}</th>
 
-                                {/* 日付ごとのセル */}
                                 {dates.map((d) => {
                                     const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
                                     
                                     const pattern = getWorkPattern(
                                         n.id,
                                         dateStr,
-                                        monthlyShiftMock.shifts
+                                        monthlyShift.shifts
                                     );
-                                    
+
                                     return (
-                                        <td key={d} className={getShiftClass(pattern)}>
-                                            {pattern ?? ""}
+                                        <td
+                                            key={`${n.id}-${d}`}
+                                            className={getShiftClass(pattern)}
+                                            onClick={() => handleCellClick(n.id, dateStr)}
+                                            >
+                                            {pattern ? workPatternLabel[pattern] : ""}
                                         </td>
                                     );
                                 })}
