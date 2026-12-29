@@ -11,7 +11,6 @@ export interface Nurse {
     name: string;
     team?: string;
     role: Role;
-    maxNightshifts: number;
     minDaysOff: number;
     wishes?: string[];
 }

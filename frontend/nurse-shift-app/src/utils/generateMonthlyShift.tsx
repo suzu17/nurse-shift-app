@@ -1,6 +1,9 @@
 import { type ShiftCell } from "../shift/_types/ShiftCell";
 import { type WorkPattern } from "../shift/_types/WorkPattern"
 import { type Nurse } from "../shift/_types/Nurse";
+import { type ShiftSettings } from "../shift/_types/ShiftSettings";
+import { defaultShiftSettings } from "../data/shiftSettings";
+import { getMaxNightDutyCount } from "./getMaxNightDutyCount";
 
 // interface Nurse {
 //   id: number;
@@ -12,16 +15,17 @@ import { type Nurse } from "../shift/_types/Nurse";
 export function generateMonthlyShift(
   year: number,
   month: number,
-  nurses: Nurse[]
+  nurses: Nurse[],
+  settings: ShiftSettings = defaultShiftSettings
 ): ShiftCell[] {
   const daysInMonth = new Date(year, month, 0).getDate();
   const shifts: ShiftCell[] = [];
 
-  const nightCount: Record<number, number> = {};
+  const nightDutyCount: Record<number, number> = {};
   const daysOffCount: Record<number, number> = {};
 
   nurses.forEach(n => {
-    nightCount[n.id] = 0;
+    nightDutyCount[n.id] = 0;
     daysOffCount[n.id] = 0;
   });
 
@@ -43,12 +47,19 @@ export function generateMonthlyShift(
     });
 
     const eveningStaff = availableStaff
-      .filter(n => !dayStaff.includes(n) && nightCount[n.id] < n.maxNightshifts)
+      .filter(n =>
+        !dayStaff.includes(n) &&
+        nightDutyCount[n.id] < getMaxNightDutyCount(n.role, settings)
+      )
       .sort(() => Math.random() - 0.5)
       .slice(0, 1);
 
     const nightStaff = availableStaff
-      .filter(n => !dayStaff.includes(n) && !eveningStaff.includes(n) && nightCount[n.id] < n.maxNightshifts)
+      .filter(n =>
+        !dayStaff.includes(n) &&
+        !eveningStaff.includes(n) &&
+        nightDutyCount[n.id] < getMaxNightDutyCount(n.role, settings)
+      )
       .sort(() => Math.random() - 0.5)
       .slice(0, 1);
 
@@ -59,10 +70,10 @@ export function generateMonthlyShift(
       else if (dayStaff.includes(n)) pattern = "Day";
       else if (eveningStaff.includes(n)) {
         pattern = "Evening";
-        nightCount[n.id]++;
+        nightDutyCount[n.id] += 0.5;
       } else if (nightStaff.includes(n)) {
         pattern = "Night";
-        nightCount[n.id]++;
+        nightDutyCount[n.id] += 0.5;
       } else {
         pattern = "Off";
       }
