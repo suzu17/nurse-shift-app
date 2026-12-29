@@ -1,4 +1,3 @@
-import type { Nurse } from "./Nurse";
 import type { WorkPattern } from "./WorkPattern";
 
 //1人1日1シフトを規定

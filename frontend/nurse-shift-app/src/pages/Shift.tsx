@@ -1,7 +1,10 @@
+// 「月単位で ShiftCell を生成・初期化する」はまだ行っていません。
+
+
 import { useState, type JSX } from "react";
-import type { MonthlyShift } from "../_types/MonthlyShift";
 import "../styles/Shift.css"
 import { nurses } from "../data/Nurses";
+import type { ShiftCell } from "../shift/_types/ShiftCell";
 import { getWorkPattern, getShiftClass } from "../utils/getWorkPattern";
 import { monthlyShiftMock } from "../data/monthlyShiftMock";
 import { workPatternLabel } from "../utils/workPatternLabel";
@@ -9,40 +12,43 @@ import { getNextWorkPattern } from "../utils/workPatternCycle";
 
 export function Shift (): JSX.Element {
     const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth() + 1;
-
-    const [year, setYear] = useState(currentYear);
-    const [month, setMonth] = useState(currentMonth);
+    const [year, setYear] = useState(monthlyShiftMock.year);
+    const [month, setMonth] = useState(monthlyShiftMock.month);
+    const [shiftsByMonth, setShiftsByMonth] = useState<Record<string, ShiftCell[]>>({
+        [`${monthlyShiftMock.year}-${String(monthlyShiftMock.month).padStart(2, "0")}`]:
+            monthlyShiftMock.shifts,
+    });
 
     const daysInMonth = new Date(year, month, 0).getDate();
     const dates = Array.from({ length: daysInMonth }, (_, i) => i + 1 );
-
-    const [monthlyShift, setMonthlyShift] = useState<MonthlyShift>(monthlyShiftMock);
+    const monthKey = `${year}-${String(month).padStart(2, "0")}`;
+    const shifts = shiftsByMonth[monthKey] ?? [];
 
     function handleCellClick(nurseId: number, date: string) {
-        setMonthlyShift((prev) => {
+        setShiftsByMonth((prev) => {
+            const currentShifts = prev[monthKey] ?? [];
             const nextPattern = getNextWorkPattern(
-                getWorkPattern(nurseId, date, prev.shifts)
+                getWorkPattern(nurseId, date, currentShifts)
             );
 
-            const filtered = prev.shifts.filter(
+            const filtered = currentShifts.filter(
                 (s) => !(s.nurseId === nurseId && s.date === date)
             );
 
-        return {
-            ...prev,
-            shifts:
-            nextPattern === ""
-                ? filtered
-                : [
-                    ...filtered,
-                    {
-                    nurseId,
-                    date,
-                    pattern: nextPattern,
-                    },
-                ],
-        };
+            return {
+                ...prev,
+                [monthKey]:
+                    nextPattern === ""
+                        ? filtered
+                        : [
+                            ...filtered,
+                            {
+                                nurseId,
+                                date,
+                                pattern: nextPattern,
+                            },
+                        ],
+            };
         });
     }
 
@@ -52,14 +58,20 @@ export function Shift (): JSX.Element {
             
                 <div className="shift-controls">
                     <label>年度:</label>
-                    <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                    <select
+                        value={year}
+                        onChange={(e) => setYear(Number(e.target.value))}
+                    >
                         {Array.from({ length: 5 }, (_, i) => currentYear - 2 + i).map((y) => (
                             <option key={y} value={y}>{y}</option>
                         ))}
                     </select>
 
                     <label>月</label>
-                    <select value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+                    <select
+                        value={month}
+                        onChange={(e) => setMonth(Number(e.target.value))}
+                    >
                         {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                             <option key={m} value={m}>{m}</option>
                         ))}
@@ -86,7 +98,7 @@ export function Shift (): JSX.Element {
                                     const pattern = getWorkPattern(
                                         n.id,
                                         dateStr,
-                                        monthlyShift.shifts
+                                        shifts
                                     );
 
                                     return (

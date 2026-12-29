@@ -9,7 +9,7 @@ export type Role =
 export interface Nurse {
     id: number;
     name: string;
-    team: string;
+    team?: string;
     role: Role;
     maxNightshifts: number;
     minDaysOff: number;

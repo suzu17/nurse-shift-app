@@ -1,5 +1,5 @@
 import { nurses } from "../data/Nurses";
-import { type Nurse } from "../_types/Nurse";
+import { type Nurse } from "../shift/_types/Nurse";
 import "../styles/Members.css";
 import type { JSX } from "react";
 

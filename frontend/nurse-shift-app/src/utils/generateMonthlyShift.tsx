@@ -1,6 +1,6 @@
-import { type ShiftCell } from "../_types/ShiftCell";
-import { type WorkPattern } from "../_types/WorkPattern"
-import { type Nurse } from "../_types/Nurse";
+import { type ShiftCell } from "../shift/_types/ShiftCell";
+import { type WorkPattern } from "../shift/_types/WorkPattern"
+import { type Nurse } from "../shift/_types/Nurse";
 
 // interface Nurse {
 //   id: number;

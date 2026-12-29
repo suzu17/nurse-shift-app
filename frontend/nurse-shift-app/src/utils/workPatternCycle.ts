@@ -1,4 +1,4 @@
-import type { WorkPattern } from "../_types/WorkPattern";
+import type { WorkPattern } from "../shift/_types/WorkPattern";
 
 export const WorkPatternCycle: (WorkPattern | "")[] = [
     "",

@@ -1,5 +1,5 @@
-import type { ShiftCell } from "../_types/ShiftCell";
-import type { WorkPattern } from "../_types/WorkPattern";
+import type { ShiftCell } from "../shift/_types/ShiftCell";
+import type { WorkPattern } from "../shift/_types/WorkPattern";
 
 export function getWorkPattern(//shitUtils.ts
   nurseId: number,
