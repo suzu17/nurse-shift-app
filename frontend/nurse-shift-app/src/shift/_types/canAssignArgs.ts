@@ -7,4 +7,5 @@ export interface CanAssignArgs {
   date: string;
   nextPattern: WorkPattern | "";
   shifts: ShiftCell[];
+  phase?: "editing" | "completed";
 }

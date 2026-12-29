@@ -5,10 +5,12 @@ import type { ShiftRule } from "../_types/ShiftRule";
 export const monthlyRule: ShiftRule = ({
   nurseId,
   shifts,
+  phase,
 }) => {
+  if (phase !== "completed") return true;
+
   const stats = calcMonthlyStats(nurseId, shifts);
 
-  if (stats.Night > 5) return false;
   if (stats.Off < 8) return false;
 
   return true;

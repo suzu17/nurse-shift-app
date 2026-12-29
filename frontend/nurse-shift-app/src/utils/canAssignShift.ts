@@ -24,6 +24,6 @@ export function canAssignShift(args: CanAssignArgs): boolean {
 
   // すべてのルールを評価
   return RULES.every((rule) => // .every：全てtrueならtrue、ひとつでもfalseならfalseを返す
-    rule({ ...args, shifts: simulated })
+    rule({ ...args, shifts: simulated, phase: args.phase ?? "completed" })
   );
 }

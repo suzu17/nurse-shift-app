@@ -1,6 +1,3 @@
-// 「月単位で ShiftCell を生成・初期化する」はまだ行っていません。
-
-
 import { useState, type JSX } from "react";
 import "../styles/Shift.css"
 import { nurses } from "../data/Nurses";
@@ -9,6 +6,7 @@ import { getWorkPattern, getShiftClass } from "../utils/getWorkPattern";
 import { monthlyShiftMock } from "../data/monthlyShiftMock";
 import { workPatternLabel } from "../utils/workPatternLabel";
 import { getNextWorkPattern } from "../utils/workPatternCycle";
+import { canAssignShift } from "../utils/canAssignShift";
 
 export function Shift (): JSX.Element {
     const currentYear = new Date().getFullYear();
@@ -18,6 +16,7 @@ export function Shift (): JSX.Element {
         [`${monthlyShiftMock.year}-${String(monthlyShiftMock.month).padStart(2, "0")}`]:
             monthlyShiftMock.shifts,
     });
+    const [hasEditingViolation, setHasEditingViolation] = useState(false);
 
     const daysInMonth = new Date(year, month, 0).getDate();
     const dates = Array.from({ length: daysInMonth }, (_, i) => i + 1 );
@@ -25,12 +24,22 @@ export function Shift (): JSX.Element {
     const shifts = shiftsByMonth[monthKey] ?? [];
 
     function handleCellClick(nurseId: number, date: string) {
+        const nextPattern = getNextWorkPattern(
+            getWorkPattern(nurseId, date, shifts)
+        );
+
+        setHasEditingViolation(
+            !canAssignShift({
+                nurseId,
+                date,
+                nextPattern,
+                shifts,
+                phase: "editing",
+            })
+        );
+
         setShiftsByMonth((prev) => {
             const currentShifts = prev[monthKey] ?? [];
-            const nextPattern = getNextWorkPattern(
-                getWorkPattern(nurseId, date, currentShifts)
-            );
-
             const filtered = currentShifts.filter(
                 (s) => !(s.nurseId === nurseId && s.date === date)
             );
@@ -77,6 +86,12 @@ export function Shift (): JSX.Element {
                         ))}
                     </select>
                 </div>
+
+                {hasEditingViolation && (
+                    <p className="shift-validation" role="status">
+                        勤務ルールに違反する可能性があります
+                    </p>
+                )}
 
                 <table>
                     <thead>

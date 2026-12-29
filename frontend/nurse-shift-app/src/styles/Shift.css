@@ -7,8 +7,13 @@
     min-height: 100vh;
 }
 
-.shift-controlls {
+.shift-controls {
     margin-bottom: 16px;
+}
+
+.shift-validation {
+    color: #ffb74d;
+    margin: 8px 0;
 }
 
 .table {/* border-collapse :セル間または表枠とセル間の枠線を一体化する*/
