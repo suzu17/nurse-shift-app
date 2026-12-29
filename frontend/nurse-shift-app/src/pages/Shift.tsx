@@ -6,7 +6,10 @@ import { getWorkPattern, getShiftClass } from "../utils/getWorkPattern";
 import { monthlyShiftMock } from "../data/monthlyShiftMock";
 import { workPatternLabel } from "../utils/workPatternLabel";
 import { getNextWorkPattern } from "../utils/workPatternCycle";
-import { getShiftRuleViolations } from "../utils/canAssignShift";
+import {
+    getMonthlyRuleViolations,
+    getShiftRuleViolations,
+} from "../utils/canAssignShift";
 
 export function Shift (): JSX.Element {
     const currentYear = new Date().getFullYear();
@@ -19,6 +22,7 @@ export function Shift (): JSX.Element {
     const [editingViolations, setEditingViolations] = useState<
         { nurseId: number; ruleId: string; message: string }[]
     >([]);
+    const [monthlyViolations, setMonthlyViolations] = useState<number[] | null>(null);
 
     const daysInMonth = new Date(year, month, 0).getDate();
     const dates = Array.from({ length: daysInMonth }, (_, i) => i + 1 );
@@ -39,6 +43,7 @@ export function Shift (): JSX.Element {
                 phase: "editing",
             }).map((violation) => ({ nurseId, ...violation }))
         );
+        setMonthlyViolations(null);
 
         setShiftsByMonth((prev) => {
             const currentShifts = prev[monthKey] ?? [];
@@ -71,7 +76,11 @@ export function Shift (): JSX.Element {
                     <label>年度:</label>
                     <select
                         value={year}
-                        onChange={(e) => setYear(Number(e.target.value))}
+                        onChange={(e) => {
+                            setYear(Number(e.target.value));
+                            setMonthlyViolations(null);
+                            setEditingViolations([]);
+                        }}
                     >
                         {Array.from({ length: 5 }, (_, i) => currentYear - 2 + i).map((y) => (
                             <option key={y} value={y}>{y}</option>
@@ -81,13 +90,43 @@ export function Shift (): JSX.Element {
                     <label>月</label>
                     <select
                         value={month}
-                        onChange={(e) => setMonth(Number(e.target.value))}
+                        onChange={(e) => {
+                            setMonth(Number(e.target.value));
+                            setMonthlyViolations(null);
+                            setEditingViolations([]);
+                        }}
                     >
                         {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                             <option key={m} value={m}>{m}</option>
                         ))}
                     </select>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            const lastDate = `${monthKey}-${String(daysInMonth).padStart(2, "0")}`;
+                            setMonthlyViolations(
+                                getMonthlyRuleViolations(
+                                    nurses.map((nurse) => nurse.id),
+                                    lastDate,
+                                    shifts
+                                ).map((violation) => violation.nurseId)
+                            );
+                        }}
+                    >
+                        月次制約を確認
+                    </button>
                 </div>
+
+                {monthlyViolations !== null && (
+                    <p className="shift-validation" role="status">
+                        {monthlyViolations.length === 0
+                            ? "選択月の月次制約を満たしています"
+                            : `月次制約を満たしていない看護師: ${nurses
+                                .filter((nurse) => monthlyViolations.includes(nurse.id))
+                                .map((nurse) => nurse.name)
+                                .join("、")}`}
+                    </p>
+                )}
 
                 {editingViolations.length > 0 && (
                     <ul className="shift-validation" role="status">

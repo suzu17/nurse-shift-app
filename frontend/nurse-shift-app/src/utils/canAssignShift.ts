@@ -43,3 +43,21 @@ export function getShiftRuleViolations(
 export function canAssignShift(args: CanAssignArgs): boolean {
   return getShiftRuleViolations(args).length === 0;
 }
+
+export function getMonthlyRuleViolations(
+  nurseIds: number[],
+  date: string,
+  shifts: ShiftCell[]
+): { nurseId: number; ruleId: string; message: string }[] {
+  return nurseIds.flatMap((nurseId) =>
+    getShiftRuleViolations({
+      nurseId,
+      date,
+      nextPattern: "",
+      shifts,
+      phase: "completed",
+    })
+      .filter((violation) => violation.ruleId === "monthly")
+      .map((violation) => ({ nurseId, ...violation }))
+  );
+}

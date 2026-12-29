@@ -6,7 +6,7 @@ import { afterNightRule } from "./afterNightRule";
 export const RULES: ShiftRuleDefinition[] = [
   {
     id: "monthly",
-    message: "休みは月8日以上必要です",
+    message: "月次の勤務条件を満たしていません",
     validate: monthlyRule,
   },
   {
