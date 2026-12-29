@@ -3,10 +3,17 @@ import type { CanAssignArgs } from "../shift/_types/canAssignArgs";
 import type { ShiftCell } from "../shift/_types/ShiftCell";
 import { RULES } from "../shift/rules/RULES";
 
-export function canAssignShift(args: CanAssignArgs): boolean {
+export interface ShiftRuleViolation {
+  ruleId: string;
+  message: string;
+}
+
+export function getShiftRuleViolations(
+  args: CanAssignArgs
+): ShiftRuleViolation[] {
   // 一旦その日のシフトを外す
   const filtered = args.shifts.filter(
-    (s:ShiftCell) => !(s.nurseId === args.nurseId && s.date === args.date)
+    (s: ShiftCell) => !(s.nurseId === args.nurseId && s.date === args.date)
   );
 
   // 仮想シフト作成
@@ -22,8 +29,17 @@ export function canAssignShift(args: CanAssignArgs): boolean {
           }
         ];
 
-  // すべてのルールを評価
-  return RULES.every((rule) => // .every：全てtrueならtrue、ひとつでもfalseならfalseを返す
-    rule({ ...args, shifts: simulated, phase: args.phase ?? "completed" })
+  const evaluatedArgs = {
+    ...args,
+    shifts: simulated,
+    phase: args.phase ?? "completed",
+  };
+
+  return RULES.filter((rule) => !rule.validate(evaluatedArgs)).map(
+    ({ id, message }) => ({ ruleId: id, message })
   );
+}
+
+export function canAssignShift(args: CanAssignArgs): boolean {
+  return getShiftRuleViolations(args).length === 0;
 }

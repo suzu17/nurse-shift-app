@@ -6,7 +6,7 @@ import { getWorkPattern, getShiftClass } from "../utils/getWorkPattern";
 import { monthlyShiftMock } from "../data/monthlyShiftMock";
 import { workPatternLabel } from "../utils/workPatternLabel";
 import { getNextWorkPattern } from "../utils/workPatternCycle";
-import { canAssignShift } from "../utils/canAssignShift";
+import { getShiftRuleViolations } from "../utils/canAssignShift";
 
 export function Shift (): JSX.Element {
     const currentYear = new Date().getFullYear();
@@ -16,7 +16,9 @@ export function Shift (): JSX.Element {
         [`${monthlyShiftMock.year}-${String(monthlyShiftMock.month).padStart(2, "0")}`]:
             monthlyShiftMock.shifts,
     });
-    const [hasEditingViolation, setHasEditingViolation] = useState(false);
+    const [editingViolations, setEditingViolations] = useState<
+        { nurseId: number; ruleId: string; message: string }[]
+    >([]);
 
     const daysInMonth = new Date(year, month, 0).getDate();
     const dates = Array.from({ length: daysInMonth }, (_, i) => i + 1 );
@@ -28,14 +30,14 @@ export function Shift (): JSX.Element {
             getWorkPattern(nurseId, date, shifts)
         );
 
-        setHasEditingViolation(
-            !canAssignShift({
+        setEditingViolations(
+            getShiftRuleViolations({
                 nurseId,
                 date,
                 nextPattern,
                 shifts,
                 phase: "editing",
-            })
+            }).map((violation) => ({ nurseId, ...violation }))
         );
 
         setShiftsByMonth((prev) => {
@@ -87,10 +89,17 @@ export function Shift (): JSX.Element {
                     </select>
                 </div>
 
-                {hasEditingViolation && (
-                    <p className="shift-validation" role="status">
-                        勤務ルールに違反する可能性があります
-                    </p>
+                {editingViolations.length > 0 && (
+                    <ul className="shift-validation" role="status">
+                        {editingViolations.map((violation) => {
+                            const nurse = nurses.find((n) => n.id === violation.nurseId);
+                            return (
+                                <li key={`${violation.nurseId}-${violation.ruleId}`}>
+                                    {nurse?.name}: {violation.message}
+                                </li>
+                            );
+                        })}
+                    </ul>
                 )}
 
                 <table>
